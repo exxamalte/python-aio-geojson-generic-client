@@ -7,7 +7,7 @@ import logging
 
 from aio_geojson_client.feed import GeoJsonFeed
 from aiohttp import ClientSession
-from geojson import FeatureCollection
+from geojson import Feature, FeatureCollection
 
 from .feed_entry import GenericFeedEntry
 
@@ -32,7 +32,10 @@ class GenericFeed(GeoJsonFeed[GenericFeedEntry]):
         return f"<{self.__class__.__name__}(home={self._home_coordinates}, url={self._url}, radius={self._filter_radius})>"
 
     def _new_entry(
-        self, home_coordinates: tuple[float, float], feature, global_data: dict
+        self,
+        home_coordinates: tuple[float, float],
+        feature: Feature,
+        global_data: dict | None,
     ) -> GenericFeedEntry:
         """Generate a new entry."""
         return GenericFeedEntry(home_coordinates, feature)
@@ -50,6 +53,6 @@ class GenericFeed(GeoJsonFeed[GenericFeedEntry]):
                 return dates[0]
         return None
 
-    def _extract_from_feed(self, feed: FeatureCollection) -> dict | None:
+    def _extract_from_feed(self, feed: Feature | FeatureCollection) -> dict | None:
         """Extract global metadata from feed."""
         return None

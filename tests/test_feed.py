@@ -1,7 +1,7 @@
 """Test for the generic GeoJSON feed."""
 
 import asyncio
-import datetime
+from datetime import UTC, datetime
 from http import HTTPStatus
 
 from aio_geojson_client.consts import UPDATE_OK
@@ -46,9 +46,7 @@ async def test_update_ok(mock_aiointercept):
         assert feed_entry.coordinates == (-37.2345, 149.1234)
         assert round(abs(feed_entry.distance_to_home - 714.4), 1) == 0
         assert repr(feed_entry) == "<GenericFeedEntry(id=1234)>"
-        assert feed_entry.publication_date == datetime.datetime(
-            2018, 9, 21, 6, 30, tzinfo=datetime.UTC
-        )
+        assert feed_entry.publication_date == datetime(2018, 9, 21, 6, 30, tzinfo=UTC)
         assert feed_entry.properties == {
             "title": "Title 1",
             "category": "Category 1",

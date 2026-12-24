@@ -8,6 +8,24 @@ on:
   workflow_dispatch:
 
 jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: "actions/checkout@v7"
+      - uses: "actions/setup-python@v7"
+        with:
+          python-version: "3.14"
+      - name: "Install linting tools and dependencies"
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ruff mypy -e .
+      - name: "Run linter"
+        run: ruff check aio_geojson_generic_client tests
+      - name: "Check formatting"
+        run: ruff format --check .
+      - name: "Run mypy"
+        run: mypy aio_geojson_generic_client
   test:
     name: Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest

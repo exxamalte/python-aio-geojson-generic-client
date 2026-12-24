@@ -43,17 +43,23 @@ Status Codes
 import asyncio
 from aiohttp import ClientSession
 from aio_geojson_generic_client import GenericFeed
+
+
 async def main() -> None:
-    async with ClientSession() as websession:    
+    async with ClientSession() as websession:
         # Home Coordinates: Latitude: -33.0, Longitude: 150.0
         # Filter radius: 50 km
-        feed = GenericFeed(websession, 
-                           (-33.0, 150.0),
-                           "https://www.rfs.nsw.gov.au/feeds/majorIncidents.json",
-                           filter_radius=50)
+        feed = GenericFeed(
+            websession,
+            (-33.0, 150.0),
+            "https://www.rfs.nsw.gov.au/feeds/majorIncidents.json",
+            filter_radius=50,
+        )
         status, entries = await feed.update()
         print(status)
         print(entries)
+
+
 asyncio.get_event_loop().run_until_complete(main())
 ```
 

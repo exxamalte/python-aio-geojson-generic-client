@@ -1,7 +1,7 @@
 """Test for the generic GeoJSON feed manager."""
 
 import asyncio
-import datetime
+from datetime import UTC, datetime
 from http import HTTPStatus
 
 import aiohttp
@@ -59,9 +59,7 @@ async def test_feed_manager(mock_aiointercept):
         entries = feed_manager.feed_entries
         assert entries is not None
         assert len(entries) == 4
-        assert feed_manager.last_timestamp == datetime.datetime(
-            2018, 9, 21, 6, 40, tzinfo=datetime.UTC
-        )
+        assert feed_manager.last_timestamp == datetime(2018, 9, 21, 6, 40, tzinfo=UTC)
         assert len(generated_entity_external_ids) == 4
         assert len(updated_entity_external_ids) == 0
         assert len(removed_entity_external_ids) == 0
