@@ -1,6 +1,5 @@
 """Test for the generic GeoJSON feed."""
 
-import asyncio
 from datetime import UTC, datetime
 from http import HTTPStatus
 
@@ -22,7 +21,7 @@ async def test_update_ok(mock_aiointercept):
         body=load_fixture("feed-1.json"),
     )
 
-    async with aiohttp.ClientSession(loop=asyncio.get_running_loop()) as websession:
+    async with aiohttp.ClientSession() as websession:
         feed = GenericFeed(
             websession,
             home_coordinates,
@@ -80,7 +79,7 @@ async def test_empty_feed(mock_aiointercept):
         body=load_fixture("feed-2.json"),
     )
 
-    async with aiohttp.ClientSession(loop=asyncio.get_running_loop()) as websession:
+    async with aiohttp.ClientSession() as websession:
         feed = GenericFeed(
             websession,
             home_coordinates,
@@ -110,7 +109,7 @@ async def test_feed_entry_properties(mock_aiointercept):
         body=load_fixture("feed-3.json"),
     )
 
-    async with aiohttp.ClientSession(loop=asyncio.get_running_loop()) as websession:
+    async with aiohttp.ClientSession() as websession:
         feed = GenericFeed(
             websession,
             home_coordinates,

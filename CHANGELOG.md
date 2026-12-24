@@ -5,6 +5,7 @@
 * Added mypy to the CI lint job and to the pre-commit hooks. The CI lint job also runs ruff.
 * Code quality: suppressed the `PLR0917` (too many positional arguments) warning on `GenericFeedManager.__init__`, whose signature is kept for compatibility.
 * Code quality: tests import `UTC` and `datetime` directly from the `datetime` module (`ICN001`).
+* Tests no longer use the deprecated `loop` argument of `ClientSession`. A coverage gate of 95% is enforced in `.coveragerc`.
 
 ## 2026.6.0 (30/06/2026)
 * Added Python 3.13 support.

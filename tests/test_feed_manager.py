@@ -1,6 +1,5 @@
 """Test for the generic GeoJSON feed manager."""
 
-import asyncio
 from datetime import UTC, datetime
 from http import HTTPStatus
 
@@ -21,7 +20,7 @@ async def test_feed_manager(mock_aiointercept):
         body=load_fixture("feed-1.json"),
     )
 
-    async with aiohttp.ClientSession(loop=asyncio.get_running_loop()) as websession:
+    async with aiohttp.ClientSession() as websession:
         # This will just record calls and keep track of external ids.
         generated_entity_external_ids = []
         updated_entity_external_ids = []
