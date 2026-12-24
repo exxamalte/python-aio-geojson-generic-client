@@ -168,3 +168,12 @@ split-on-trailing-comma = false
 testpaths = [
     "tests",
 ]
+
+[tool.mypy]
+python_version = "3.11"
+
+[[tool.mypy.overrides]]
+# geojson, pytz and aio_geojson_client don't ship type hints in their released versions.
+# Remove aio_geojson_client here once a release with py.typed is used.
+module = ["geojson.*", "pytz.*", "aio_geojson_client.*"]
+ignore_missing_imports = true
