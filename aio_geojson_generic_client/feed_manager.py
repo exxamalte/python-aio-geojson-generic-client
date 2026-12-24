@@ -14,7 +14,7 @@ from .feed import GenericFeed
 class GenericFeedManager(FeedManagerBase):
     """Feed Manager for Generic GeoJSON feed."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0917  # Positional parameters kept for compatibility.
         self,
         websession: ClientSession,
         generate_callback: Callable[[str], Awaitable[None]],
