@@ -21,9 +21,11 @@ Status Codes
 * _OK_: Update went fine and data was retrieved. The library may still 
   return empty data, for example because no entries fulfilled the filter 
   criteria.
-* _OK_NO_DATA_: Update went fine but no data was retrieved, for example 
-  because the server indicated that there was not update since the last request.
-* _ERROR_: Something went wrong during the update
+* _OK_NO_DATA_: Update went fine but no data was retrieved, because the server 
+  responded with HTTP 304 (not modified) since the last request.
+* _ERROR_: Something went wrong during the update, for example the feed could 
+  not be requested, the server returned an error status, or the response is 
+  not a valid GeoJSON `Feature` or `FeatureCollection`.
 
 **Parameters**
 
@@ -60,7 +62,7 @@ async def main() -> None:
         print(entries)
 
 
-asyncio.get_event_loop().run_until_complete(main())
+asyncio.run(main())
 ```
 
 ## Feed entry properties
@@ -75,6 +77,14 @@ Each feed entry is populated with the following properties:
 | distance_to_home   | Distance in km of this entry to the home coordinates.                                               | n/a                                          |
 | publication_date   | The publication date of the entry (if provided).                                                    | `pubDate`                                    |
 | properties         | All properties defined for this entry.                                                              | `properties`                                 |
+
+**Geometries**
+
+The feed may contain any GeoJSON geometry type. `coordinates` is the first point
+found in the geometries of an entry. If there is no point, it is the centroid of
+the first polygon or line. `distance_to_home` is the distance to the closest of
+the entry's geometries. Entries without a geometry are removed by the filters.
+Polygons are handled by their outer ring only; holes are ignored.
 
 
 ## Feed Manager
