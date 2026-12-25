@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import calendar
-from datetime import datetime
+from datetime import UTC, datetime
 import logging
 from time import strptime
 
 from aio_geojson_client.feed_entry import FeedEntry
 from geojson import Feature
-import pytz
 
 from .consts import ATTR_GUID, ATTR_ID, ATTR_PUB_DATE, ATTR_TITLE
 
@@ -58,7 +57,7 @@ class GenericFeedEntry(FeedEntry):
                 )
                 return None
             publication_date = datetime.fromtimestamp(
-                calendar.timegm(date_struct), tz=pytz.utc
+                calendar.timegm(date_struct), tz=UTC
             )
         return publication_date
 
