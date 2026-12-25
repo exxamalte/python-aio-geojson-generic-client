@@ -75,7 +75,7 @@ Each feed entry is populated with the following properties:
 | external_id        | The unique public identifier for this incident.                                                     | `id`, `guid`, `title` or hash of coordinates |
 | title              | Title of this entry (if provided).                                                                  | `title`                                      |
 | distance_to_home   | Distance in km of this entry to the home coordinates.                                               | n/a                                          |
-| publication_date   | The publication date of the entry (if provided).                                                    | `pubDate`                                    |
+| publication_date   | The publication date of the entry (if provided). Expected format: `15/09/2018 9:31:00 AM`. A malformed date is ignored and reported as `None`. | `pubDate`                                    |
 | properties         | All properties defined for this entry.                                                              | `properties`                                 |
 
 **Geometries**
