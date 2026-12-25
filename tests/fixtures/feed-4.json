@@ -1,0 +1,33 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          149.1234,
+          -37.2345
+        ]
+      },
+      "properties": {
+        "title": "Title 1",
+        "pubDate": "21/09/2018 6:30:00 AM"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          149.1234,
+          -37.2345
+        ]
+      },
+      "properties": {
+        "title": "Title 2",
+        "pubDate": "2018-09-21T06:40:00Z"
+      }
+    }
+  ]
+}
