@@ -6,6 +6,7 @@
 * Code quality: suppressed the `PLR0917` (too many positional arguments) warning on `GenericFeedManager.__init__`, whose signature is kept for compatibility.
 * Code quality: tests import `UTC` and `datetime` directly from the `datetime` module (`ICN001`).
 * Tests no longer use the deprecated `loop` argument of `ClientSession`. A coverage gate of 95% is enforced in `.coveragerc`.
+* Fixed the update failing with an uncaught `ValueError` when a feature has a `pubDate` in an unexpected format. The malformed date is logged and the entry's `publication_date` is `None`.
 * README updated: status codes (`OK_NO_DATA` for HTTP 304, `ERROR` for non-GeoJSON responses), a geometry note, and the example uses `asyncio.run()` instead of the deprecated `asyncio.get_event_loop()`.
 
 ## 2026.6.0 (30/06/2026)

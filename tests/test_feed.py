@@ -138,3 +138,29 @@ async def test_feed_entry_properties(mock_aiointercept):
 
         feed_entry = entries[2]
         assert feed_entry.properties is None
+
+
+@pytest.mark.asyncio
+async def test_update_malformed_publication_date(mock_aiointercept):
+    """Test a malformed publication date is ignored instead of failing the update."""
+    home_coordinates = (-37.0, 149.0)
+    mock_aiointercept.get(
+        "https://www.rfs.nsw.gov.au/feeds/majorIncidents.json",
+        status=HTTPStatus.OK,
+        body=load_fixture("feed-4.json"),
+    )
+
+    async with aiohttp.ClientSession() as websession:
+        feed = GenericFeed(
+            websession,
+            home_coordinates,
+            "https://www.rfs.nsw.gov.au/feeds/majorIncidents.json",
+        )
+        status, entries = await feed.update()
+        assert status == UPDATE_OK
+        assert entries is not None
+        assert len(entries) == 2
+        assert entries[0].publication_date == datetime(2018, 9, 21, 6, 30, tzinfo=UTC)
+        assert entries[1].title == "Title 2"
+        assert entries[1].publication_date is None
+        assert feed.last_timestamp == datetime(2018, 9, 21, 6, 30, tzinfo=UTC)
