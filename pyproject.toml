@@ -28,7 +28,6 @@ dependencies = [
     "aio_geojson_client>=2026.12.0",
     "aiohttp>=3.7.4,<4",
     "geojson>=3.3.0",
-    "pytz>=2026.2",
 ]
 
 [project.optional-dependencies]
@@ -173,6 +172,6 @@ testpaths = [
 python_version = "3.11"
 
 [[tool.mypy.overrides]]
-# geojson and pytz don't ship type hints in their released versions.
-module = ["geojson.*", "pytz.*"]
+# geojson doesn't ship type hints in its released versions.
+module = ["geojson.*"]
 ignore_missing_imports = true
