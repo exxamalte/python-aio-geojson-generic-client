@@ -14,7 +14,7 @@ repos:
       - id: mypy
         files: ^aio_geojson_generic_client/
         additional_dependencies:
-          - aio-geojson-client>=2026.6.0
+          - aio-geojson-client>=2026.12.0
           - aiohttp>=3.7.4,<4
           - geojson>=3.3.0
           - pytz>=2026.2

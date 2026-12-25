@@ -1,6 +1,7 @@
 # Changes
 
 ## Unreleased
+* Bump aio_geojson_client to 2026.12.0.
 * Type hints: `_extract_from_feed` accepts a `Feature` or `FeatureCollection`, and `_new_entry` takes `feature: Feature` and `global_data: dict | None`, as in the parent library. mypy passes for the library.
 * Added mypy to the CI lint job and to the pre-commit hooks. The CI lint job also runs ruff.
 * Code quality: suppressed the `PLR0917` (too many positional arguments) warning on `GenericFeedManager.__init__`, whose signature is kept for compatibility.
