@@ -54,7 +54,7 @@ class GenericFeedEntry(FeedEntry):
         if not self._has_external_id(external_id):
             external_id = self._search_in_properties(ATTR_GUID)
         if not self._has_external_id(external_id):
-            external_id = self.title
+            external_id = self._search_in_properties(ATTR_TITLE)
         if not self._has_external_id(external_id):
             # Use geometry as ID as a fallback.
             external_id = hash(self.coordinates)

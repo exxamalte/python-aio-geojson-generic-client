@@ -60,7 +60,6 @@ def test_title_missing():
         (None, {"guid": True}, "True"),
         (None, {"title": 42}, "42"),
         (None, {"title": 0}, "0"),
-        (None, {"title": False}, "False"),
     ],
 )
 def test_external_id_type_casting(feature_id, properties, expected):
@@ -112,6 +111,26 @@ def test_external_id_falsy_non_zero_falls_back_to_distinct_guids(falsy_id):
     assert entry_a.external_id == "guid-a"
     assert entry_b.external_id == "guid-b"
     assert entry_a.external_id != entry_b.external_id
+
+
+@pytest.mark.parametrize("falsy_title", [False, [], {}, "", None])
+def test_external_id_falsy_title_falls_back_to_distinct_coordinates(falsy_title):
+    """Test falsy non-zero title values fall back to coordinates hash without colliding."""
+    coords_a = (149.1234, -37.2345)
+    coords_b = (150.5678, -36.9876)
+    entry_a = GenericFeedEntry(
+        HOME_COORDINATES,
+        Feature(geometry=Point(coords_a), properties={"title": falsy_title}),
+    )
+    entry_b = GenericFeedEntry(
+        HOME_COORDINATES,
+        Feature(geometry=Point(coords_b), properties={"title": falsy_title}),
+    )
+    assert entry_a.external_id == str(hash((-37.2345, 149.1234)))
+    assert entry_b.external_id == str(hash((-36.9876, 150.5678)))
+    assert entry_a.external_id != entry_b.external_id
+    assert isinstance(entry_a.external_id, str)
+    assert isinstance(entry_b.external_id, str)
 
 
 @pytest.mark.parametrize(
