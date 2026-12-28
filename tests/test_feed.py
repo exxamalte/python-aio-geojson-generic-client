@@ -60,7 +60,7 @@ async def test_update_ok(mock_aiointercept):
         assert feed_entry.external_id == "Title 2"
 
         feed_entry = entries[2]
-        assert feed_entry.external_id == hash((-37.2345, 149.1234))
+        assert feed_entry.external_id == str(hash((-37.2345, 149.1234)))
 
         feed_entry = entries[3]
         assert feed_entry.title == "Badja Forest Rd, Countegany"
@@ -164,3 +164,66 @@ async def test_update_malformed_publication_date(mock_aiointercept):
         assert entries[1].title == "Title 2"
         assert entries[1].publication_date is None
         assert feed.last_timestamp == datetime(2018, 9, 21, 6, 30, tzinfo=UTC)
+
+
+@pytest.mark.asyncio
+async def test_update_non_string_properties(mock_aiointercept):
+    """Test feed update casts non-string feature properties safely."""
+    home_coordinates = (-37.0, 149.0)
+    payload = """
+    {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "id": 100,
+          "geometry": {"type": "Point", "coordinates": [149.1234, -37.2345]},
+          "properties": {"title": 42, "pubDate": 0}
+        },
+        {
+          "type": "Feature",
+          "geometry": {"type": "Point", "coordinates": [149.1234, -37.2345]},
+          "properties": {"id": 0, "title": true, "pubDate": false}
+        },
+        {
+          "type": "Feature",
+          "geometry": {"type": "Point", "coordinates": [149.1234, -37.2345]},
+          "properties": {"title": null, "pubDate": ""}
+        }
+      ]
+    }
+    """
+    mock_aiointercept.get(
+        "https://example.com/feed.json",
+        status=HTTPStatus.OK,
+        body=payload,
+    )
+
+    async with aiohttp.ClientSession() as websession:
+        feed = GenericFeed(
+            websession,
+            home_coordinates,
+            "https://example.com/feed.json",
+        )
+        status, entries = await feed.update()
+        assert status == UPDATE_OK
+        assert entries is not None
+        assert len(entries) == 3
+
+        assert entries[0].external_id == "100"
+        assert isinstance(entries[0].external_id, str)
+        assert entries[0].title == "42"
+        assert isinstance(entries[0].title, str)
+        assert entries[0].publication_date is None
+
+        assert entries[1].external_id == "0"
+        assert isinstance(entries[1].external_id, str)
+        assert entries[1].title == "True"
+        assert isinstance(entries[1].title, str)
+        assert entries[1].publication_date is None
+
+        assert entries[2].external_id == str(hash((-37.2345, 149.1234)))
+        assert isinstance(entries[2].external_id, str)
+        assert entries[2].title is None
+        assert entries[2].publication_date is None
+        assert feed.last_timestamp is None
