@@ -50,6 +50,7 @@ def test_title_missing():
         ("feat-1", {}, "feat-1"),
         (12345, {}, "12345"),
         (0, {}, "0"),
+        (0.0, {}, "0.0"),
         (12.5, {}, "12.5"),
         ("", {"id": 456}, "456"),
         (None, {"id": 0}, "0"),
@@ -80,6 +81,8 @@ def test_external_id_type_casting(feature_id, properties, expected):
         {},
         {"id": None, "guid": None, "title": None},
         {"id": "", "guid": "", "title": ""},
+        {"id": False, "guid": [], "title": None},
+        {"id": {}, "guid": False, "title": ""},
     ],
 )
 def test_external_id_geometry_hash_fallback_is_str(properties):
@@ -91,6 +94,24 @@ def test_external_id_geometry_hash_fallback_is_str(properties):
     entry = GenericFeedEntry(HOME_COORDINATES, feature)
     assert entry.external_id == str(hash((-37.2345, 149.1234)))
     assert isinstance(entry.external_id, str)
+
+
+@pytest.mark.parametrize("falsy_id", [False, [], {}, "", None])
+def test_external_id_falsy_non_zero_falls_back_to_distinct_guids(falsy_id):
+    """Test falsy non-zero id values fall back to guid without colliding."""
+    feature_a = Feature(
+        geometry=Point((149.1234, -37.2345)),
+        properties={"id": falsy_id, "guid": "guid-a"},
+    )
+    feature_b = Feature(
+        geometry=Point((149.1234, -37.2345)),
+        properties={"id": falsy_id, "guid": "guid-b"},
+    )
+    entry_a = GenericFeedEntry(HOME_COORDINATES, feature_a)
+    entry_b = GenericFeedEntry(HOME_COORDINATES, feature_b)
+    assert entry_a.external_id == "guid-a"
+    assert entry_b.external_id == "guid-b"
+    assert entry_a.external_id != entry_b.external_id
 
 
 @pytest.mark.parametrize(
@@ -116,9 +137,22 @@ def test_publication_date_type_safety(raw_pub_date, expected):
     assert entry.publication_date == expected
 
 
-def test_properties_non_dict_returns_none():
-    """Test properties returns None when feature.properties is not a dict."""
+@pytest.mark.parametrize(
+    "raw_properties",
+    [
+        "not-a-dict",
+        ["title"],
+        ["pubDate"],
+        1,
+    ],
+)
+def test_non_dict_properties_safe_across_accessors(raw_properties):
+    """Test non-dict feature.properties does not raise in any property accessor."""
     feature = Feature(geometry=Point((149.1234, -37.2345)))
-    feature["properties"] = "not-a-dict"
+    feature["properties"] = raw_properties
     entry = GenericFeedEntry(HOME_COORDINATES, feature)
     assert entry.properties is None
+    assert entry.title is None
+    assert entry.publication_date is None
+    assert entry.external_id == str(hash((-37.2345, 149.1234)))
+    assert isinstance(entry.external_id, str)
